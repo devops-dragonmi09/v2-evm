@@ -66,7 +66,7 @@ contract CrossMarginService_Base is BaseTest {
   ) internal {
     vm.startPrank(ALICE);
     MockErc20(_token).approve(address(crossMarginService), _depositAmount);
-    crossMarginService.depositCollateral(ALICE, _token, _depositAmount);
+    crossMarginService.depositCollateral(ALICE, ALICE, _token, _depositAmount);
     vm.stopPrank();
   }
 
@@ -75,7 +75,12 @@ contract CrossMarginService_Base is BaseTest {
     uint256 _withdrawAmount
   ) internal {
     vm.startPrank(ALICE);
-    crossMarginService.withdrawCollateral(ALICE, _token, _withdrawAmount);
+    crossMarginService.withdrawCollateral(
+      ALICE,
+      ALICE,
+      _token,
+      _withdrawAmount
+    );
     vm.stopPrank();
   }
 }

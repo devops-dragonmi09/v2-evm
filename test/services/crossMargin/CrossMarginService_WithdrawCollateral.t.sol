@@ -30,6 +30,7 @@ contract CrossMarginService_WithdrawCollateral is CrossMarginService_Base {
     vm.expectRevert(abi.encodeWithSignature("NotWhiteListed()"));
     crossMarginService.withdrawCollateral(
       address(this),
+      address(this),
       address(weth),
       10 ether
     );
@@ -40,6 +41,7 @@ contract CrossMarginService_WithdrawCollateral is CrossMarginService_Base {
     vm.prank(CROSS_MARGIN_HANDLER);
     vm.expectRevert(abi.encodeWithSignature("NotAcceptedCollateral()"));
     crossMarginService.withdrawCollateral(
+      address(this),
       address(this),
       address(dai),
       10 ether
@@ -53,6 +55,7 @@ contract CrossMarginService_WithdrawCollateral is CrossMarginService_Base {
       abi.encodeWithSignature("ICrossMarginService_InsufficientBalance()")
     );
     crossMarginService.withdrawCollateral(
+      address(this),
       address(this),
       address(weth),
       10 ether
@@ -72,7 +75,12 @@ contract CrossMarginService_WithdrawCollateral is CrossMarginService_Base {
     vm.expectRevert(
       abi.encodeWithSignature("ICrossMarginService_WithdrawBalanceBelowIMR()")
     );
-    crossMarginService.withdrawCollateral(ALICE, address(weth), 10 ether);
+    crossMarginService.withdrawCollateral(
+      ALICE,
+      ALICE,
+      address(weth),
+      10 ether
+    );
     vm.stopPrank();
   }
 

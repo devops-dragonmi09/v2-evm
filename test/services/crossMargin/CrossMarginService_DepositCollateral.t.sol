@@ -26,9 +26,12 @@ contract CrossMarginService_DepositCollateral is CrossMarginService_Base {
   // =========================================
 
   // Try deposit token collateral with not in whitelist
-  function testRevert_depositCollateral_onlyWhitelistedExecutor() external {
+  function testRevert_service_depositCollateral_onlyWhitelistedExecutor()
+    external
+  {
     vm.expectRevert(abi.encodeWithSignature("NotWhiteListed()"));
     crossMarginService.depositCollateral(
+      CROSS_MARGIN_HANDLER,
       address(this),
       address(weth),
       10 ether
@@ -36,17 +39,25 @@ contract CrossMarginService_DepositCollateral is CrossMarginService_Base {
   }
 
   // Try deposit token collaeral with not accepted token (Ex. Fx, Equity)
-  function testRevert_depositCollateral_onlyAcceptedToken() external {
+  function testRevert_service_depositCollateral_onlyAcceptedToken() external {
     vm.prank(CROSS_MARGIN_HANDLER);
     vm.expectRevert(abi.encodeWithSignature("NotAcceptedCollateral()"));
-    crossMarginService.depositCollateral(address(this), address(dai), 10 ether);
+    crossMarginService.depositCollateral(
+      CROSS_MARGIN_HANDLER,
+      address(this),
+      address(dai),
+      10 ether
+    );
   }
 
   // Try deposit token collateral with incufficent allowance
-  function testRevert_depositCollateral_InsufficientAllowance() external {
+  function testRevert_service_depositCollateral_InsufficientAllowance()
+    external
+  {
     vm.prank(CROSS_MARGIN_HANDLER);
     vm.expectRevert("ERC20: insufficient allowance");
     crossMarginService.depositCollateral(
+      CROSS_MARGIN_HANDLER,
       address(this),
       address(weth),
       10 ether
@@ -54,13 +65,16 @@ contract CrossMarginService_DepositCollateral is CrossMarginService_Base {
   }
 
   // Try deposit token collateral with exceed trader's balance
-  function testRevert_depositCollateral_TransferExceedBalance() external {
+  function testRevert_service_depositCollateral_TransferExceedBalance()
+    external
+  {
     uint256 depositAmount = 10 ether;
 
     vm.startPrank(CROSS_MARGIN_HANDLER);
     weth.approve(address(crossMarginService), depositAmount);
     vm.expectRevert("ERC20: transfer amount exceeds balance");
     crossMarginService.depositCollateral(
+      CROSS_MARGIN_HANDLER,
       address(this),
       address(weth),
       depositAmount
@@ -73,7 +87,9 @@ contract CrossMarginService_DepositCollateral is CrossMarginService_Base {
   // =========================================
 
   // Try deposit token collateral with initial balance and test accounting balance
-  function testCorrectness_depositCollateral_newDepositingToken() external {
+  function testCorrectness_service_depositCollateral_newDepositingToken()
+    external
+  {
     // Before start depositing, ALICE must has 0 amount of WETH token
     assertEq(vaultStorage.traderBalances(ALICE, address(weth)), 0);
     assertEq(weth.balanceOf(address(vaultStorage)), 0);
@@ -87,7 +103,7 @@ contract CrossMarginService_DepositCollateral is CrossMarginService_Base {
   }
 
   // Try deposit token collateral with initial balance and test deposit token lists
-  function testCorrectness_depositCollateral_newDepositingToken_traderTokenList()
+  function testCorrectness_service_depositCollateral_newDepositingToken_traderTokenList()
     external
   {
     // Before ALICE start depositing, token lists must contains no token
@@ -103,7 +119,7 @@ contract CrossMarginService_DepositCollateral is CrossMarginService_Base {
   }
 
   // Try deposit token collateral with existing balance and test deposit token lists + balance
-  function testCorrectness_depositCollateral_oldDepositingToken_traderTokenList()
+  function testCorrectness_service_depositCollateral_oldDepositingToken_traderTokenList()
     external
   {
     // Before ALICE start depositing, token lists must contains no token
