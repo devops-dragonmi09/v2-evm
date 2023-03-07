@@ -903,7 +903,7 @@ contract TradeService is ITradeService {
   function updateFundingRate(uint256 _marketIndex, uint256 _limitPriceE30) public {
     PerpStorage _perpStorage = PerpStorage(perpStorage);
     ConfigStorage _configStorage = ConfigStorage(configStorage);
-
+    Calculator _calculator = Calculator(_configStorage.calculator());
     // Get the funding interval, asset class config, and global asset class for the given asset class index.
     PerpStorage.GlobalMarket memory _globalMarket = _perpStorage.getGlobalMarketByIndex(_marketIndex);
 
@@ -920,7 +920,7 @@ contract TradeService is ITradeService {
     // If block.timestamp is not passed the next funding interval, skip updating
     if (_lastFundingTime + _fundingInterval <= block.timestamp) {
       // update funding rate
-      (int256 newFundingRate, int256 nextFundingRateLong, int256 nextFundingRateShort) = getNextFundingRate(
+      (int256 newFundingRate, int256 nextFundingRateLong, int256 nextFundingRateShort) = _calculator.getNextFundingRate(
         _marketIndex,
         _limitPriceE30
       );
@@ -1031,63 +1031,6 @@ contract TradeService is ITradeService {
     } else {
       return _fundingRate < 0 ? fundingFee : -fundingFee;
     }
-  }
-
-  /// @notice Calculate next funding rate using when increase/decrease position.
-  /// @param _marketIndex Market Index.
-  /// @param _limitPriceE30 Price from limit order
-  /// @return fundingRate next funding rate using for both LONG & SHORT positions.
-  /// @return fundingRateLong next funding rate for LONG.
-  /// @return fundingRateShort next funding rate for SHORT.
-  function getNextFundingRate(
-    uint256 _marketIndex,
-    uint256 _limitPriceE30
-  ) public view returns (int256 fundingRate, int256 fundingRateLong, int256 fundingRateShort) {
-    ConfigStorage _configStorage = ConfigStorage(configStorage);
-    GetFundingRateVar memory vars;
-    ConfigStorage.MarketConfig memory marketConfig = ConfigStorage(configStorage).getMarketConfigByIndex(_marketIndex);
-    PerpStorage.GlobalMarket memory globalMarket = PerpStorage(perpStorage).getGlobalMarketByIndex(_marketIndex);
-
-    if (marketConfig.fundingRate.maxFundingRateBPS == 0 || marketConfig.fundingRate.maxSkewScaleUSD == 0)
-      return (0, 0, 0);
-
-    // Get funding interval
-    vars.fundingInterval = _configStorage.getTradingConfig().fundingInterval;
-
-    // If block.timestamp not pass the next funding time, return 0.
-    if (globalMarket.lastFundingTime + vars.fundingInterval > block.timestamp) return (0, 0, 0);
-
-    int32 _exponent;
-    if (_limitPriceE30 != 0) {
-      vars.marketPriceE30 = _limitPriceE30;
-    } else {
-      //@todo - validate timestamp of these
-      (vars.marketPriceE30, _exponent, ) = OracleMiddleware(ConfigStorage(configStorage).oracle()).unsafeGetLatestPrice(
-        marketConfig.assetId,
-        false
-      );
-    }
-
-    vars.marketSkewUSDE30 =
-      ((int(globalMarket.longOpenInterest) - int(globalMarket.shortOpenInterest)) * int(vars.marketPriceE30)) /
-      int(10 ** uint32(-_exponent));
-    // The result of this nextFundingRate Formula will be in the range of [-maxFundingRateBPS, maxFundingRateBPS]
-    vars.ratio = _max(-1e18, -((vars.marketSkewUSDE30 * 1e18) / int(marketConfig.fundingRate.maxSkewScaleUSD)));
-    vars.ratio = _min(vars.ratio, 1e18);
-    vars.nextFundingRate = (vars.ratio * int(uint(marketConfig.fundingRate.maxFundingRateBPS))) / 1e4;
-
-    vars.newFundingRate = globalMarket.currentFundingRate + vars.nextFundingRate;
-
-    vars.elapsedIntervals = int((block.timestamp - globalMarket.lastFundingTime) / vars.fundingInterval);
-
-    if (globalMarket.longOpenInterest > 0) {
-      fundingRateLong = (vars.newFundingRate * int(globalMarket.longPositionSize) * vars.elapsedIntervals) / 1e30;
-    }
-    if (globalMarket.shortOpenInterest > 0) {
-      fundingRateShort = (vars.newFundingRate * -int(globalMarket.shortPositionSize) * vars.elapsedIntervals) / 1e30;
-    }
-
-    return (vars.newFundingRate, fundingRateLong, fundingRateShort);
   }
 
   /// @notice This function collects margin fee from position
@@ -1422,14 +1365,6 @@ contract TradeService is ITradeService {
    */
   function abs(int256 x) private pure returns (uint256) {
     return uint256(x >= 0 ? x : -x);
-  }
-
-  function _max(int256 a, int256 b) internal pure returns (int256) {
-    return a > b ? a : b;
-  }
-
-  function _min(int256 a, int256 b) internal pure returns (int256) {
-    return a < b ? a : b;
   }
 
   function _overwritePrice(uint256 _price, uint256 _priceOverwrite) internal pure returns (uint256) {
