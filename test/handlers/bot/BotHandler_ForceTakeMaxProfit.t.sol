@@ -62,7 +62,7 @@ contract BotHandler_ForceTakeMaxProfit is BotHandler_Base {
   function testRevert_WhenSomeoneCallBotHandler() external {
     vm.prank(ALICE);
     vm.expectRevert(abi.encodeWithSignature("IBotHandler_UnauthorizedSender()"));
-    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, address(0));
+    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, address(0), prices);
   }
 
   /**
@@ -92,7 +92,7 @@ contract BotHandler_ForceTakeMaxProfit is BotHandler_Base {
     mockOracle.setPrice(0.9 * 1e30);
 
     // Bot force take max profit ALICE position
-    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, _tpToken);
+    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, _tpToken, prices);
 
     // all calculation is same with testCorrectness_WhenExecutorCloseShortPositionForAlice_AndProfitIsGreaterThenReserved
     address[] memory _checkPlpTokens = new address[](1);
@@ -148,7 +148,7 @@ contract BotHandler_ForceTakeMaxProfit is BotHandler_Base {
     mockOracle.setPrice(1.09 * 1e30);
 
     // Tester close ALICE position
-    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, _tpToken);
+    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, _tpToken, prices);
 
     // all calculation is same with testCorrectness_WhenExecutorCloseLongPositionForAlice_AndProfitIsEqualsToReserved
     address[] memory _checkPlpTokens = new address[](1);
@@ -192,7 +192,7 @@ contract BotHandler_ForceTakeMaxProfit is BotHandler_Base {
     mockOracle.setPriceStale(true);
 
     vm.expectRevert(abi.encodeWithSignature("IOracleMiddleware_PythPriceStale()"));
-    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, address(0));
+    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, address(0), prices);
   }
 
   // ref: testRevert_WhenExecutorTryCloseLongPositionButPositionIsAlreadyClosed
@@ -205,6 +205,6 @@ contract BotHandler_ForceTakeMaxProfit is BotHandler_Base {
 
     // Somehow Tester close ALICE position again
     vm.expectRevert(abi.encodeWithSignature("ITradeService_PositionAlreadyClosed()"));
-    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, address(0));
+    botHandler.forceTakeMaxProfit(ALICE, 0, ethMarketIndex, address(0), prices);
   }
 }
