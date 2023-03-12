@@ -25,7 +25,7 @@ contract DeployServices is ConfigJsonRepo {
       new LiquidationService(perpStorageAddress, vaultStorageAddress, configStorageAddress)
     );
     address liquidityServiceAddress = address(
-      new LiquidityService(configStorageAddress, vaultStorageAddress, perpStorageAddress)
+      new LiquidityService(perpStorageAddress, vaultStorageAddress, configStorageAddress)
     );
     address tradeServiceAddress = address(
       new TradeService(perpStorageAddress, vaultStorageAddress, configStorageAddress)
