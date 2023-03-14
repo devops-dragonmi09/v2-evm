@@ -1,6 +1,6 @@
 import { HardhatRuntimeEnvironment } from "hardhat/types";
 import { DeployFunction } from "hardhat-deploy/types";
-import { ethers } from "hardhat";
+import { ethers, tenderly } from "hardhat";
 import {
   CrossMarginHandler__factory,
   ERC20__factory,
@@ -31,7 +31,7 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   const updateFee = await pyth.getUpdateFee(priceData);
   console.log("Market Buy...");
   await (
-    await handler.buy(deployer.address, 0, 0, ethers.utils.parseUnits("500000", 30), config.tokens.usdc, priceData, {
+    await handler.buy(deployer.address, 0, 0, ethers.utils.parseUnits("1000", 30), config.tokens.usdc, priceData, {
       value: updateFee,
       gasLimit: 10000000,
     })
