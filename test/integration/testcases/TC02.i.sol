@@ -9,7 +9,7 @@ contract TC02 is BaseIntTest_WithActions {
   bytes[] internal updatePriceData;
 
   // TC02 - trader could take profit both long and short position
-  function testCorrectness_TC2_TradeWithTakeProfitScenario() external {
+  function testCorrectness_TC02_TradeWithTakeProfitScenario() external {
     // prepare token for wallet
 
     // mint native token
@@ -556,7 +556,7 @@ contract TC02 is BaseIntTest_WithActions {
       // And Alice has Short position
       // Then it means Alice decrease Short position
       // Given decrease size = 6000 USD (fully close)
-      // And Price pump from T7 ~0.3%
+      // And Price pump from T7 ~0.03%
       // JPY Price = 136.533 USDJPY (pyth price)
       //           = 0.007324236631437088469454271128 USD
 
@@ -745,7 +745,7 @@ contract TC02 is BaseIntTest_WithActions {
 
     assertSubAccountTokenBalance(_bobSubAccount0, address(wbtc), true, 0.01 * 1e8, "T9: ");
 
-    // And BOB create limit order to open long position for 500 USD at Btc price 18,000 USD
+    // And BOB create limit order to open long position for 3000 USD at Btc price 18,000 USD
     // Order Index: 0
     createLimitTradeOrder({
       _account: BOB,
