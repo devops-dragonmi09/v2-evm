@@ -6,7 +6,6 @@ import { BaseIntTest_WithActions } from "@hmx-test/integration/99_BaseIntTest_Wi
 import { ERC20 } from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import { LiquidityTester } from "@hmx-test/testers/LiquidityTester.sol";
 import { ILiquidityHandler } from "@hmx/handlers/interfaces/ILiquidityHandler.sol";
-import { console } from "forge-std/console.sol";
 import { IPerpStorage } from "@hmx/storages/interfaces/IPerpStorage.sol";
 
 contract TC25 is BaseIntTest_WithActions {
@@ -59,13 +58,12 @@ contract TC25 is BaseIntTest_WithActions {
     marketBuy(BOB, 0, wbtcMarketIndex, 100_000 * 1e30, address(wbtc), initialPriceFeedDatas);
     marketBuy(BOB, 0, jpyMarketIndex, 100_000 * 1e30, address(usdc), initialPriceFeedDatas);
     marketSell(BOB, 0, wethMarketIndex, 100_000 * 1e30, address(usdc), initialPriceFeedDatas);
-    // console.log("==================== BEFORE ====================");
 
     // PLP LIQUIDITY 99.7 WBTC, 100_000 usdc
 
     {
       /* 
-      BEFORE
+      BEFORE T2
 
       PLP VALUE = 2094000000000000000000000000000000000
       assetIds	value
@@ -103,7 +101,7 @@ contract TC25 is BaseIntTest_WithActions {
     }
 
     // T2: Price changed (at same block, no borrowing fee in this case)
-    // - BTC 20,000 => 23,000
+    // - BTC 20,000 => 21,000
     // - ETH 1,500 => 1,800
     {
       bytes32[] memory _newAssetIds = new bytes32[](2);
@@ -120,11 +118,11 @@ contract TC25 is BaseIntTest_WithActions {
       bytes[] memory _newPrices = setPrices(_newAssetIds, _prices, _conf);
     }
 
-    //  ASSERT AFTER
+    //  ASSERT AFTER T2
 
     {
       /*
-      AFTER
+      AFTER T2
       PLP VALUE = 2193700000000000000000000000000000000
       assetIds	value
       usdc	  100000000000000000000000000000000000
@@ -171,9 +169,10 @@ contract TC25 is BaseIntTest_WithActions {
       bytes[] memory _newPrices = setPrices(_newAssetIds, _prices, _conf);
     }
 
+    // ASSERT AFTER T3
     {
       /*
-      AFTER
+      AFTER T3
 
       PLP VALUE = 2193700000000000000000000000000000000
       assetIds	value
@@ -204,7 +203,6 @@ contract TC25 is BaseIntTest_WithActions {
           Borrowing Fee =  820531522085 * 18000000000000000000000000000000000 / 1e18 =>  14769567397530000000000000000
       Pending Equity => 0 (no position)
 
-   
       AUM = PLP VALUE - PNL + PENDING_BORROWING_FEE
       AUM =  2193700000000000000000000000000000000 - (38288059396890538802514966744356891) + 14880339153010800000000000000
       AUM =  2155411955483448614208285033255643109
@@ -227,24 +225,23 @@ contract TC25 is BaseIntTest_WithActions {
     wbtc.mint(ALICE, 5 * 1e8);
 
     addLiquidity(ALICE, ERC20(address(wbtc)), 5 * 1e8, executionOrderFee, new bytes[](0), true);
-    //check total Supply 101692116183347924027667
 
+    // ASSERT AFTER T4 (Add Liquidity)
     {
-      // Fee = 0.31%, Old Supply 2_094_000.00, PNL = 38288059396890538983595352201440684, Borrowing fee => 14880339153010800000000000000
-      // PLP => 1_994_000.00(WBTC)+ 100_000 (USDC)  + 101_692.116183347924019124 (WBTC)
-      // PLP => 2195692116183347924019124
+      /* AFTER T4
+      Fee = 0.31%, Old Supply 2_094_000.00, PNL = 38288059396890538983595352201440684, Borrowing fee => 14880339153010800000000000000
+      PLP => 1_994_000.00(WBTC)+ 100_000 (USDC)  + 101_692.116183347924019124 (WBTC)
+      PLP => 2195692116183347924019124 */
       assertPLPTotalSupply(2195692116183347924019124);
 
-      // assert PLP
-      // BTC in liquidity
-      // assertTokenBalanceOf(ALICE, address(plpV2), 2_193_917.22 * 1e18);
-      // 99.7 + 4.984500
+      /*  assert PLP
+      BTC in liquidity
+      99.7 + 4.984500 */
+      assertTokenBalanceOf(ALICE, address(plpV2), 2195692116183347924019124);
       assertPLPLiquidity(address(wbtc), 104.6845 * 1e8);
       assertPLPLiquidity(address(usdc), 100_000 * 1e6);
 
       /*
-      AFTER
-
       PLP VALUE = 2298374500000000000000000000000000000
       assetIds	value
       usdc	  100000000000000000000000000000000000
@@ -306,9 +303,10 @@ contract TC25 is BaseIntTest_WithActions {
       bytes[] memory _newPrices = setPrices(_newAssetIds, _prices, _conf);
     }
 
+    // ASSERT AFTER T5
     {
       /*
-      AFTER
+      AFTER T5
 
       PLP VALUE = 1984321000000000000000000000000000000
       assetIds	value
