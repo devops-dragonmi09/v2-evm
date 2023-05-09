@@ -25,7 +25,6 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
       oracleMiddleware: config.oracles.middleware,
       vaultStorage: config.storages.vault,
     },
-    keeper,
     treasury,
     strategyBPS,
   ]);
