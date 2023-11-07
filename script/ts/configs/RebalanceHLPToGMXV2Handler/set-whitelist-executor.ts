@@ -1,6 +1,6 @@
 import { loadConfig } from "../../utils/config";
 import { Command } from "commander";
-import { RebalanceHLPToGMXV2Handler__factory } from "../../../../typechain";
+import { RebalanceHLPv2Handler__factory } from "../../../../typechain";
 import signers from "../../entities/signers";
 import SafeWrapper from "../../wrappers/SafeWrapper";
 
@@ -10,14 +10,14 @@ async function main(chainId: number) {
   const deployer = signers.deployer(chainId);
   const safeWrapper = new SafeWrapper(chainId, config.safe, deployer);
 
-  console.log(`[configs/RebalanceHLPToGMXV2Handler] Set whitelist to address: ${user}`);
-  const handler = RebalanceHLPToGMXV2Handler__factory.connect(config.handlers.rebalanceHLPToGMXV2, deployer);
+  console.log(`[configs/RebalanceHLPv2Handler] Set whitelist to address: ${user}`);
+  const handler = RebalanceHLPv2Handler__factory.connect(config.handlers.rebalanceHLPv2, deployer);
   const tx = await safeWrapper.proposeTransaction(
     handler.address,
     0,
     handler.interface.encodeFunctionData("setWhitelistExecutor", [user, true])
   );
-  console.log(`[configs/RebalanceHLPToGMXV2Handler] Proposed tx: ${tx}`);
+  console.log(`[configs/RebalanceHLPv2Handler] Proposed tx: ${tx}`);
 }
 
 const prog = new Command();
