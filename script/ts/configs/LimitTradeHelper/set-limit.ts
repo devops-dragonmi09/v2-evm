@@ -9,8 +9,8 @@ async function main(chainId: number) {
   const inputs = [
     {
       marketIndex: 51,
-      tradeSizeLimit: 15000,
-      positionSizeLimit: 15000,
+      tradeSizeLimit: 75000,
+      positionSizeLimit: 75000,
     },
   ];
 
